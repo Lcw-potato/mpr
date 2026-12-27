@@ -10,6 +10,10 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "Pillow>=10"]
 
+[project.urls]
+Homepage = "https://lcw-potato.github.io/mpr/"
+Repository = "https://github.com/Lcw-potato/mpr"
+
 [project.optional-dependencies]
 model = [
     "torch==2.6.0",
