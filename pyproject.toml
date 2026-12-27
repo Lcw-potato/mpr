@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "viprag-mpr"
+version = "0.1.0"
+description = "Multimodal Pragmatic Reasoning for video discussions"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "Pillow>=10"]
+
+[project.optional-dependencies]
+model = [
+    "torch==2.6.0",
+    "torchvision==0.21.0",
+    "transformers==5.12.1",
+    "accelerate==1.14.0",
+    "peft==0.19.1",
+    "safetensors==0.8.0",
+]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

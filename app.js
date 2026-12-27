@@ -8,6 +8,7 @@ const state = {fold:0,turn:0,language:zh?1:0,stage:0,thread:0,answer:[-1,-1],tab
 const icon = key=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
   paper:'<path d="M5 2h9l5 5v15H5z M14 2v6h5M9 12h6m-6 4h6"/>',
   pages:'<path d="M7 2h13v16H7z M4 6v16h12M10 7h7m-7 4h7"/>',
+  branch:'<circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="6" r="2.6"/><path d="M6 8v8M18 9c0 7-10 3-12 7"/>',
   code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/>',
   play:'<circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M10 7.2 17 12l-7 4.8z"/>',
   pause:'<circle cx="12" cy="12" r="10"/><path d="M10 8v8m4-8v8"/>',
@@ -21,11 +22,13 @@ const icon = key=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function chips(key,labels,kind='') {
  return `<div class="chips ${kind}" data-switch="${key}">${labels.map((l,i)=>`<button data-val="${i}" aria-pressed="${i===state[key]}">${l}</button>`).join('')}</div>`;
 }
+const repository = 'https://github.com/Lcw-potato/mpr';
 const citation = `@unpublished{mpr2026,
   title = {Reading Between the Lines: Multimodal Pragmatics in Video Discussions},
   author = {Anonymous},
   year = {2026},
-  note = {Manuscript, version 6}
+  note = {Manuscript, version 13},
+  url = {https://lcw-potato.github.io/mpr/}
 }`;
 const lead=(label,title,why='')=>`<p class="eyebrow">${label}</p><h2>${title}</h2>${why?`<p class="lead">${why}</p>`:''}`;
 function stats(){
@@ -33,8 +36,8 @@ function stats(){
  ['41.56','%',tr('Exact mechanism sets','机制集合完全匹配'),tr('9.33% at baseline','基座 9.33%'),tr('10,456 comments','10,456 条评论'),9.33,41.56,'blue'],
  ['48.69','%',tr('Reference replies','参考回复命中率'),tr('22.00% at baseline','原始似然 22.00%'),tr('9,008 questions','9,008 道选答题'),22,48.69,'orange'],
  ['8.9','×',tr('Both replies correct','相邻两轮均答对'),tr('32 to 285 pairs','32 组提升至 285 组'),tr('1,932 adjacent pairs','1,932 组相邻评论'),32/1932*100,285/1932*100,'green'],
- ['524','',tr('Fitted coefficients','拟合系数'),tr('Both VLMs frozen','两个模型均冻结'),tr('Reply selection only','仅用于回复选择'),0,0,'ink']];
- return items.map(([value,unit,title,old,scope,a,b,color],i)=>`<a class="stat box ${color}" href="${i===3?'#method':'#results'}" data-jump="${i}"><div class="number">${value}<small>${unit}</small></div><strong>${title}</strong>
+ ['20.84','%',tr('Both tasks correct','同一轮两项均正确'),tr('GPT-5.4 scores 11.15%','GPT-5.4 为 11.15%'),tr('9,005 shared turns','9,005 个共同轮次'),11.15,20.84,'violet']];
+ return items.map(([value,unit,title,old,scope,a,b,color],i)=>`<a class="stat box ${color}" href="#results" data-jump="${i===3?4:i}"><div class="number">${value}<small>${unit}</small></div><strong>${title}</strong>
  ${b?`<div class="mini" aria-hidden="true"><i style="width:${a*1.88}%"></i><i style="width:${b*1.88}%"></i></div>`:`<div class="parts"><span>8</span> + <span>513</span> + <span>3</span></div>`}
  <p>${old}<br>${scope}</p></a>`).join('');
 }
@@ -52,8 +55,9 @@ function render(){
  <p class="subtitle">${tr('Multimodal Pragmatics in Video Discussions','视频讨论中的多模态语用理解')}</p>
  <p class="methodname"><strong>MPR</strong><span>·</span>${tr('Multimodal Pragmatic Reasoning','多模态语用推理')}</p>
  <div class="resources">
- <a class="pill" href="papers/ViPragBench_TIP_v6.pdf" target="_blank" rel="noopener">${icon('paper')} ${tr('Paper','论文')}</a>
- <a class="pill" href="papers/ViPragBench_TIP_v6_supplement.pdf" target="_blank" rel="noopener">${icon('pages')} ${tr('Supplement','补充材料')}</a>
+ <a class="pill repo" href="${repository}" target="_blank" rel="noopener">${icon('branch')} ${tr('GitHub','GitHub 代码')}</a>
+ <a class="pill" href="papers/ViPragBench_TIP_v13.pdf" target="_blank" rel="noopener">${icon('paper')} ${tr('Paper','论文')}</a>
+ <a class="pill" href="papers/ViPragBench_TIP_v13_supplement.pdf" target="_blank" rel="noopener">${icon('pages')} ${tr('Supplement','补充材料')}</a>
  <button class="pill" data-action="movie">${icon('play')} ${tr('Demo','视频演示')}</button>
  <a class="pill ghost" href="#results">${icon('chart')} ${tr('Results','结果')}</a>
  <a class="pill ghost" href="#bibtex">${icon('code')} BibTeX</a></div>
@@ -77,9 +81,13 @@ function render(){
  <p>${tr('A motorcycle racer runs wide on a bend. One viewer reports that the rider called it a test. Another writes “Showing the margin for error” [doge]. To hear the sarcasm, a reader has to connect the risky maneuver on screen to the claim that it was deliberate. When the next viewer adds “I was pretending,” the joke shifts from risk to acting.','一位摩托车手在弯道跑宽了。有人说车手赛后解释这是在做测试，另一位观众接了一句“展示容错[doge]”。把画面里险些失误的动作和“故意为之”的说法放在一起，这句看似夸奖的话才有了讽刺意味。下一位观众补了一句“我装的”，笑点也从冒险变成了演技。')}</p>
  <p>${tr('We built <b>ViPragBench</b> by linking English and Chinese SarcBench discussions to their source videos. Each example stops at the current comment. Task 1 asks what the viewer intends, who or what they target, and which rhetorical devices they use. Task 2 asks which reply fits the exchange under a given conversational goal. Alternatives share the video, goal, language and writing system.','我们把 SarcBench 的中英文讨论关联回来源视频，构建了 <b>ViPragBench</b>。模型只能读到当前评论。任务一要求识别意图、对象与表达机制。任务二给定交流目标，要求从同一视频、目标、语言和书写系统下的候选中选出与此刻讨论相符的回复。')}</p>
  <div class="census">${[[676,tr('Videos','视频')],[3514,tr('Threads','讨论串')],[10463,tr('Focal comments','目标评论')],[9008,tr('Reply questions','回复选择题')]].map(([q,l])=>`<div><strong>${n(q)}</strong>${l}</div>`).join('')}</div>
- <details><summary>${tr('Read the paper abstract','查看论文英文摘要')}</summary><p lang="en">${study.abstract}</p></details>
+ <details><summary>${tr('Read the paper abstract','查看论文英文摘要')}</summary><p lang="en">${study.abstract} Code and demos are available at <a href="https://lcw-potato.github.io/mpr/">https://lcw-potato.github.io/mpr/</a>.</p></details>
  </div></section>
- <section id="method"><div class="wrap">${lead(tr('Method','方法'),tr('Multimodal Pragmatic Reasoning','多模态语用推理'),tr('What does the viewer mean? Which reply gains support when that comment arrives? Explore the three stages of MPR.','推理围绕两个问题展开。观众的言外之意是什么？新评论出现后，哪条回复得到了更多支持？'))}
+ <section id="method"><div class="wrap">${lead(tr('Method','方法'),tr('Multimodal Pragmatic Reasoning','多模态语用推理'),tr('A model can prefer the original comment–reply pairings to the swapped ones and still pick the same reply twice. MPR learns both how support shifts and which reply should win in each context.','模型可能给原始配对更高的总分，却在两次选答中都选同一句。MPR 同时学习两件事，讨论变化后哪条回复更受支持，以及在当前语境中究竟该选哪一条。'))}
+ <div class="box architecture">
+ <div class="between"><span class="tiny">${tr('Fig. 2 · Model architecture','图 2 · 方法框架')}</span><a class="textbtn" target="_blank" rel="noopener" href="${repository}/tree/main/src/mpr">${icon('code')} ${tr('View implementation','查看实现')}</a></div>
+ <button class="graphic" data-action="architecture"><img src="figures/mpr.png?v=13" loading="lazy" alt="${tr('PRL and VDI supply the specialist and finalists for CDM','PRL 和 VDI 为 CDM 提供专门化模型和入围候选')}"></button>
+ </div>
  <div class="methodbox box">
  <div class="steps" data-switch="stage">${[ ['PRL',tr('Interpret the comment','解释评论')],['VDI',tr('Track the change','跟踪变化')],['CDM',tr('Compare replies','比较回复')]].map(([k,l],i)=>`<button data-val="${i}" aria-pressed="${state.stage===i}"><b>${k}</b><span>${l}</span></button>`).join('')}</div>
  <div id="mechanism" aria-live="polite"></div></div>
@@ -91,10 +99,10 @@ function render(){
  <div class="between"><span class="note">${tr('Four of eight shared frames','共同输入的八帧中展示四帧')}</span>${chips('thread',[tr('Thread 1','讨论一'),tr('Thread 2','讨论二')])}</div>
  <div id="choice" aria-live="polite"></div>
  </div>
- <p class="caption">${tr('A recorded ViPragBench example selected after scoring. Choices are compared with the SarcBench reference. The two A − B margins use the frozen specialist before fusion. Positive values favor A.','此例从完成打分的 ViPragBench 数据中选出，选项与 SarcBench 原参考核对。显示的分差来自融合前的冻结专门化模型。')}</p>
+ <p class="caption">${tr('The two margins in Fig. 1 compare A with B before fusion. The PRL specialist favors A twice. The CDM readout still favors A on price, but switches to B on cutlery. In 47 of 56 groups with the same correction pattern, the margins moved closer together (Fig. 9).','图 1 中的分差为融合前的 A 减 B。PRL 专门化模型两次都偏好 A。CDM 读出在价格语境下仍选 A，在餐具语境下改选 B。图 9 分析了 56 组同类纠正，其中 47 组的两个分差反而更接近。')}</p>
  </div></section>
  <section id="results"><div class="wrap">${lead(tr('Results','实验结果'),tr('From interpreting a remark to answering it','从读懂评论到选对回复'),tr('Five development folds keep videos disjoint. Compare pooled scores, or switch to counts to inspect the exact number of matches.','五折开发集按视频划分，视频间无交叉。可切换比例与命中数，查看每一步带来的变化。'))}
- <div class="box panel"><div class="toolbar">${chips('tab',[tr('Task 1','任务一'),tr('Task 2','任务二'),tr('Adjacent turns','连续两轮'),tr('Open models','开源模型')])}${chips('units',[tr('Rate','比例'),tr('Count','命中数')],'compact')}</div><div id="charts"></div></div>
+ <div class="box panel"><div class="toolbar">${chips('tab',[tr('Task 1','任务一'),tr('Task 2','任务二'),tr('Adjacent turns','连续两轮'),tr('Models','模型对比'),tr('Joint accuracy','联合准确率')])}${chips('units',[tr('Rate','比例'),tr('Count','命中数')],'compact')}</div><div id="charts"></div></div>
  <div class="box panel byvideo"><div class="toolbar"><h3>${tr('Does the readout help across videos?','读出层在不同视频上表现如何？')}</h3>${chips('fold',[tr('All','全部'),...Array.from({length:5},(_,i)=>tr('Fold ','折 ')+i)],'compact')}</div>
  <div id="scatter"></div></div>
  </div></section>
@@ -108,12 +116,12 @@ function render(){
  <p class="caption">${tr('A diagnostic on unadapted Qwen3-VL-8B. The numbers are L minus P logit margins. Positive values favor L. The edited inputs have no answer key.','这里用未适配的 Qwen3-VL-8B 进行诊断。数值为 L 减 P 的 logit 分差，正值偏好 L。替换后的输入没有标准答案。')}</p>
  </div></section>
  <section id="figures"><div class="wrap">${lead(tr('Paper figures','论文图表'),tr('A closer look at the evidence','细看实验结果'))}
- <div class="toolbar gallery">${chips('figure',[tr('Discussion','讨论增益'),tr('Mechanisms','机制'),tr('Frames','画面'),tr('By video','分视频'),tr('Two choices','二选一'),tr('Open models','开源模型'),tr('Substitution','帧替换')])}</div>
+ <div class="toolbar gallery">${chips('figure',[tr('Motivation','动机'),tr('MPR','框架'),tr('Mechanisms','机制'),tr('Discussion','讨论'),tr('Frames','画面'),tr('By video','分视频'),tr('Substitution','换帧'),tr('Models','模型'),tr('Decisions','决策')])}</div>
  <div id="figure"></div>
  </div></section>
  <section id="bibtex"><div class="wrap prose"><div class="line"><h2>BibTeX</h2><button class="pill ghost" data-action="copy" id="copy">${icon('copy')} ${tr('Copy','复制')}</button></div><pre><code>${citation}</code></pre>
- <p class="note">${tr('Anonymous manuscript · Version 6 · Provisional citation','匿名稿件 · 第六版 · 暂用引文')}</p></div></section>
- </main><footer class="wrap between"><span>${tr('Page design inspired by','页面设计参考')} <a href="https://vision.cs.utexas.edu/projects/adaalloc/" target="_blank" rel="noopener">AdaAlloc</a>.</span><a href="#top">${tr('Back to top','回到顶部')}</a></footer>`;
+ <p class="note">${tr('Anonymous manuscript · Version 13 · Provisional citation','匿名稿件 · 第 13 版 · 暂用引文')}</p></div></section>
+ </main><footer class="wrap between"><a class="textbtn" href="${repository}/tree/main/src/mpr" target="_blank" rel="noopener">${icon('branch')} ${tr('Training and evaluation code','训练与评估代码')}</a><span>${tr('Page design inspired by','页面设计参考')} <a href="https://vision.cs.utexas.edu/projects/adaalloc/" target="_blank" rel="noopener">AdaAlloc</a>.</span><a href="#top">${tr('Back to top','回到顶部')}</a></footer>`;
  renderRace();method();quiz();plot();probe();figure();scatter();
  const clip=$('#loop');
  clip.onplay=clip.onpause=setPlayButton;
@@ -154,38 +162,64 @@ function method(){
 function signed(v){return (v<0?'−':'+')+Math.abs(v).toFixed(2)}
 function quiz(){
  const t=state.thread, picked=state.answer[t], done=picked!==-1;
- const [a,b]=study.example.margin_A_minus_B[t];
+ const a=study.example.rescaled[t], b=study.example.margin_A_minus_B[t][1];
  const old=tr(['What food truck is charging $20 for 2 tacos?','In what universe is America known for fine dining?'],['什么餐车两个塔可就要收 20 美元？','在哪个世界里，美国以精致餐饮闻名？'])[t];
  const quote=tr(study.example.excerpts,['这价钱，里面得是龙虾吧。','在那里，有刀叉就算是高级餐厅了。'])[t];
  $('#choice').innerHTML=`<div class="prompt"><div>${old}</div><blockquote>“${quote}”</blockquote></div>
  <div class="options">${tr(study.example.replies,['是啊，这价格我还指望天使亲手给我编张玉米饼呢。','别忘了还有纸餐巾，那才叫奢华。']).map((item,i)=>`<button data-answer="${i}" aria-pressed="${i===picked}" class="${done?(i===t?'right':i===picked?'wrong':''):''}"><span>${i?'B':'A'}</span>${item}</button>`).join('')}</div>
  ${done?`<div class="feedback"><div><b class="${picked===t?'green':'orange'}">${picked===t?tr('You matched the reference.','选中了原参考。'):tr('The reference is ','原参考是 ')+(t?'B':'A')+'.'}</b> ${t?tr('The napkins extend the joke about what counts as fine dining.','纸餐巾延续了对“高级餐饮”门槛的调侃。'):tr('The hand-woven tortilla plays on the price of two tacos.','“手编玉米饼”呼应了两个塔可的高价。')}</div>
- <div class="margins"><div>${tr('Native A − B','原生分差 A − B')} <b>${signed(a)} · A</b></div><div>${tr('Trained A − B','训练后 A − B')} <b>${signed(b)} · ${b>0?'A':'B'}</b></div><div>MPR <b>${tr('Reply','回复')} ${t?'B':'A'}</b></div></div></div>`:''}
+ <div class="margins"><div>${tr('Rescaled native A − B','缩放后原生分差 A − B')} <b>${signed(a)} · A</b></div><div>${tr('CDM readout A − B','CDM 读出分差 A − B')} <b>${signed(b)} · ${b>0?'A':'B'}</b></div><div>${tr("Final choice","最终选择")} <b>${tr('Reply','回复')} ${t?'B':'A'}</b></div></div></div>`:''}
  <div class="between quizfoot"><button class="textbtn" data-action="retry">${icon('reset')} ${tr('Start over','重新选择')}</button>${state.answer.every(x=>x!==-1)?`<b>${tr('Matches','命中')} · ${state.answer.filter((x,i)=>x===i).length}/2</b>`:''}<button class="pill" data-action="other">${tr('View thread ','切换到讨论 ')}${2-t}</button></div>`;
 }
 function bars(list,total,max){
  return `<div class="bars">${list.map(([label,value,style=''])=>`<div class="barrow ${style}" title="${n(value)} / ${n(total)} · ${percent(value,total)}"><span>${label}</span><div class="track"><i style="--w:${value/total*100/max*100}%"></i></div><b>${state.units?n(value):percent(value,total)}</b></div>`).join('')}<div class="scale"><div></div><div>${[0,.25,.5,.75,1].map(k=>`<span>${state.units?n(Math.round(k*max/100*total)):k*max+'%'}</span>`).join('')}</div></div></div>`;
 }
 function plot(){
- const tab=state.tab, labels=tr(['Exact mechanism sets','Reference replies','Both replies correct','Compare the open models'],['机制集合完全匹配','命中原参考回复','两轮均命中参考回复','开源模型对比']);
- const scope=tr(['10,456 scorable comments · 676 videos','9,008 questions · 450 videos','1,932 adjacent pairs · 287 videos','Task 1 · 10,456 comments    /    Task 2 · 9,008 questions'],['10,456 条可评分评论 · 676 个视频','9,008 道选答题 · 450 个视频','1,932 组相邻评论 · 287 个视频','任务一 · 10,456 条评论    /    任务二 · 9,008 道选答题']);
+ const tab=state.tab, joint=study.joint;
+ const labels=tr(['Exact mechanism sets','Reference replies','Both replies correct','Model comparison · Table I','Exact device set and reference reply on the same turn'],['机制集合完全匹配','命中参考回复','两轮均命中参考回复','模型对比 · 表 I','同一轮中同时答对机制集合与参考回复']);
+ const scope=tr(['10,456 scorable comments · 676 videos','9,008 questions · 450 videos','1,932 adjacent pairs · 287 videos',state.metric?'Task 2 · 9,008 questions':'Task 1 · 10,456 comments',`${n(joint.turns)} turns · ${n(joint.videos)} videos`],['10,456 条可评分评论 · 676 个视频','9,008 道选答题 · 450 个视频','1,932 组相邻评论 · 287 个视频',state.metric?'任务二 · 9,008 道选答题':'任务一 · 10,456 条评论',`${n(joint.turns)} 轮讨论 · ${n(joint.videos)} 个视频`]);
  let content='', insight='';
  if(tab===0){
-  content=bars([['Qwen3-VL-8B',976],['GLM-4.6V-Flash',1466], [tr('Three-field SFT','三字段监督微调'),4165,'middle'],[tr('MPR specialist','MPR 专门化模型'),4346,'best']],10456,50);
-  insight=tr('<b>3,370 more exact sets</b> than the base model. The final 128 updates add 181 matches over three-field supervision. GLM is the strongest of the six unadapted checkpoints.','比基座多命中 <b>3,370 组</b>。完成三字段监督微调后，最后 128 步进一步增加 181 组。GLM 是六个未适配模型中表现最高的一个。');
+  content=bars([['Qwen3-VL-8B',976],['GLM-4.6V-Flash',1466],['GPT-5.4',2255],[tr('Three-field SFT','三字段监督微调'),4165,'middle'],[tr('MPR specialist','MPR 专门化模型'),4346,'best']],10456,50);
+  insight=tr('MPR identifies the full device set in <b>3,370 more comments</b> than the base model. The final 128 updates add 181 exact matches over three-field supervision.','MPR 比基座模型多答对了 <b>3,370 条评论</b>的表达机制集合。其中，三字段监督微调后的最后 128 步带来了 181 次额外的完全匹配。');
  }else if(tab===1){
-  content=bars([[tr('Qwen · raw likelihood','Qwen · 原始似然'),1982],[tr('Discussion gain','讨论增益'),2836],[tr('VDI ranker','VDI 排序'),3978,'middle'],[tr('Native + fusion','原生比较与融合'),4151,'middle'],[tr('MPR · trained + fusion','MPR · 训练读出与融合'),4386,'best']],9008,50);
+  content=bars([[tr('Qwen · raw likelihood','Qwen · 原始似然'),1982],[tr('Discussion gain','讨论增益'),2836],[tr('VDI ranker','VDI 排序'),3978,'middle'],[tr('PRL · native + fusion','PRL · 原生比较与融合'),4151,'middle'],[tr('MPR · readout + fusion','MPR · 读出与融合'),4386,'best']],9008,50);
   insight=tr('<b>235 more replies</b> with the learned readout on the same finalists and specialist. All 9,008 questions count, including the 3,745 where the shortlist missed the reference.','固定入围候选与专门化模型后，训练读出让命中数再增加 <b>235 条</b>。分母包含参考未入围的 3,745 题。');
  }else if(tab===2){
   const pairs=[['Qwen3-VL-8B','raw'],[tr('Initial ranker','初始排序'),'baseline'],[tr('Menu loss','候选集合损失'),'listwise'],[tr('VDI · chronological','VDI · 时序监督'),'chronological'],[tr('Native + fusion','原生比较与融合'),'native'],['MPR','readout']];
   content=bars(pairs.map(([a,k],i)=>[a,study.adjacent[k][0],i===5?'best':i>1?'middle':'']),1932,16);
   insight=tr('<b>32 to 285 pairs.</b> Each pair has two different reference replies. The model picks independently at each turn and gets credit only when both choices match.','<b>从 32 组增至 285 组。</b> 每组相邻评论的参考回复不同。模型在两轮独立作答，只有两次均命中才计入。');
- }else{
-  const options=tr(['Exact set','All replies','Filter only','Pair choice','Fusion'],['机制集合','全部候选','仅筛选','两两比较','融合后']);
-  const info=tr(['Exact matches on the full set of rhetorical devices.','Each model ranks every eligible reply with its own likelihoods.','Use the original scores, restricted to the two replies on the shared shortlist.','Present the same two finalists in both orders. MPR uses its trained readout.','Combine the comparison with retrieval and update scores. The unadapted Qwen fusion score is unreported.'],['表达机制集合完全匹配。','各模型直接用自身似然给全部候选排序。','保留模型的原始分数，只在共同入围的两条回复中选择。','两条回复按两种顺序比较。MPR 使用训练后的读出。','融合比较、排序与更新分数。未报告未适配 Qwen 的融合分数。']);
+ }else if(tab===3){
+  const options=tr(['Exact set','All replies','Filter only','Pair choice','Score fusion'],['机制集合','全部候选','仅筛选','二选一','分数融合']);
+  const info=tr([
+   'A match requires the complete set of rhetorical devices, in any order.',
+   'Each model ranks all eligible replies by its own likelihood scores.',
+   'Each model keeps its original scores and chooses between the two replies shortlisted by VDI.',
+   'Each model sees the same two finalists in both orders. GPT-5.4 casts one vote per order, with VDI breaking ties. MPR uses the CDM readout.',
+   'Fusion combines the pair comparison with the VDI ranking and turn update scores. The Qwen3-VL row uses the unadapted model.'
+  ],[
+   '预测的表达机制集合必须与参考集合完全一致，顺序不限。',
+   '各模型用自身的似然分数对全部候选回复排序。',
+   '各模型保留原始分数，只在 VDI 选出的两条回复中选择。',
+   '各模型按两种顺序比较相同的两条入围回复。GPT-5.4 每个顺序投一票，平票时由 VDI 决定。MPR 使用 CDM 读出。',
+   '将二选一的分差与 VDI 排序分数、轮次更新分数融合。Qwen3-VL 一行使用未适配的基座模型。'
+  ]);
   const k=state.metric, selected=study.models.filter(a=>a[k+1]!==null).sort((a,b)=>a[k+1]-b[k+1]);
-  content=chips('metric',options,'sub')+bars(selected.map(a=>[a[0],a[k+1],a[0].startsWith('MPR')?'best':'']),k?9008:10456,50);
-  insight=info[k]+tr(' Only reported configurations are shown.',' 仅列出论文已报告的配置。');
+  const rows=selected.map((a,i)=>{
+   const ours=a[0].startsWith('MPR');
+   return [ours?tr(a[0],'MPR（本文）'):a[0],a[k+1],i===selected.length-1?'best':ours?'middle':''];
+  });
+  content=chips('metric',options,'sub')+bars(rows,k?9008:10456,50);
+  insight=info[k]+(selected.length<study.models.length?tr(' Only reported results are shown.',' 仅列出论文已报告的结果。'):'');
+ }else if(tab===4){
+  const shared=joint.devices_on_shared_reply_hits, gap=joint.difference_pp.toFixed(2);
+  const ci=joint.paired_video_bootstrap_95_pp.map(v=>v.toFixed(2)).join('–');
+  const matched=count=>state.units?n(count):percent(count,shared.turns);
+  content=bars([['GPT-5.4',joint.gpt54],['MPR',joint.mpr,'best']],joint.turns,24);
+  insight=tr(
+   `<b>MPR leads by ${gap} percentage points</b> (95% paired video bootstrap interval ${ci}). Both models chose the reference reply on ${n(shared.turns)} turns. Among those turns, the exact device ${state.units?'match count was':'match rate was'} ${matched(shared.mpr)} for MPR and ${matched(shared.gpt54)} for GPT-5.4.`,
+   `<b>MPR 的联合准确率高出 ${gap} 个百分点</b>（按视频配对重采样的 95% 置信区间为 ${ci} 个百分点）。两个模型在 ${n(shared.turns)} 轮讨论中都选对了回复。在这些讨论中，MPR 的机制集合${state.units?'完全匹配次数为':'完全匹配率为'} ${matched(shared.mpr)}，GPT-5.4 为 ${matched(shared.gpt54)}。`
+  );
  }
  $('#charts').innerHTML=`<div class="charthead"><h3>${labels[tab]}</h3><span class="note">${scope[tab]}</span></div>${content}<p class="takeaway">${insight}</p>`;
 }
@@ -202,15 +236,17 @@ function probe(){
 }
 function figure(){
  const [id,title,caption]=[
- ['discussion_affinity',tr('How a discussion changes the ranking','讨论如何影响回复排序'),tr('In the four-discussion example, raw likelihood picks the same reply every time. Subtracting the score without discussion recovers three of the four pairings.','四段讨论的例子中，原始似然始终选择同一条回复。减去没有讨论时的分数后，四组中命中三组。')],
+ ['motivation',tr('One food truck, two jokes','一辆餐车，两个笑点'),tr('Both viewers invite agreement. The first jokes about the price of tacos. The second jokes about what counts as fine dining. The same replies are available in both discussions.','两位观众都希望对方附和。一位调侃塔可的价格，另一位调侃高级餐厅的标准。两个讨论的备选回复完全相同。')],
+ ['mpr',tr('How MPR selects a reply','MPR 如何选择回复'),tr('PRL trains the specialist. VDI ranks candidates with the frozen base model. CDM compares the finalists using the frozen specialist and fuses three score margins.','PRL 训练专门化模型，VDI 使用冻结的基座模型排序。CDM 基于冻结的专门化模型比较两条入围回复，融合三项分差后作出选择。')],
  ['mechanism_errors',tr('Which labels change after specialization?','专门化训练改变了哪些标签？'),tr('Each label set must match exactly. The last 128 updates correct 270 single-device errors, including 237 predictions that already contained the right label.','需要整个标签集合匹配。最后 128 步纠正了 270 条单机制样本，其中 237 条先前已包含正确标签。')],
+ ['discussion_affinity',tr('How a discussion changes the ranking','讨论如何影响回复排序'),tr('In the four-discussion example, raw likelihood picks the same reply every time. Subtracting the score without discussion recovers three of the four pairings.','四段讨论的例子中，原始似然始终选择同一条回复。减去没有讨论时的分数后，四组中命中三组。')],
  ['frame_transitions',tr('When frames help reply retrieval','画面何时帮助找回参考回复'),tr('Adding frames yields 32 net first-place matches under raw likelihood and 394 under discussion gain. Each panel covers the same 9,008 questions.','加入画面后，原始似然首位命中净增 32 条，讨论增益净增 394 条。各面板均覆盖 9,008 题。')],
  ['reader_sources',tr('Readout gains by video','分视频的读出增益'),tr('With the same finalists and specialist, the trained readout improves on 195 videos, ties on 191 and declines on 64 after fusion.','固定专门化模型和入围候选，训练读出在融合后提升 195 个视频，持平 191 个，下降 64 个。')],
- ['natural_reply_choice',tr('A preference can change without a new choice','偏好变化后，选择未必变化'),tr('The trained readout solves 139 of 197 groups before fusion, up from 89. In 56 of 59 newly solved groups the native reader already ranked the two discussions in the right order.','融合前，完全答对的组数从 89 增加到 139，共 197 组。新增答对的 59 组里，有 56 组的原生比较已排对相对顺序。')],
+ ['frame_exchange',tr('Frame substitutions across six videos','六个视频中的成对帧替换'),tr('In an unadapted model, different conversational goals can produce different responses to the same change in frames. This diagnostic measures preference shifts.','在未适配模型上，相同的画面变化在不同交流目标下可能引发不同反应。此处观测的是偏好变化。')],
  ['frozen_reader_paths',tr('Where open models gain ground','开源模型的提升来自哪里'),tr('The effect of filtering, pair comparison and fusion is measured on the same 450 videos. Intervals resample videos 10,000 times.','在同样的 450 个视频上分别比较筛选、成对比较与融合。区间来自一万次按视频重采样。')],
- ['frame_exchange',tr('Frame substitutions across six videos','六个视频中的成对帧替换'),tr('In an unadapted model, different conversational goals can produce different responses to the same change in frames. This diagnostic measures preference shifts.','在未适配模型上，相同的画面变化在不同交流目标下可能引发不同反应。此处观测的是偏好变化。')]
+ ['natural_reply_choice',tr('A preference can change without a new choice','偏好变化后，选择未必变化'),tr('The trained readout solves 139 of 197 groups before fusion, up from 89. In 56 of 59 newly solved groups the native reader already ranked the two discussions in the right order.','融合前，完全答对的组数从 89 增加到 139，共 197 组。新增答对的 59 组里，有 56 组的原生比较已排对相对顺序。')],
  ][state.figure];
- $('#figure').innerHTML=`<div class="box chartpaper"><div class="line"><h3>${title}</h3><button data-action="expand" class="textbtn">${icon('zoom')} ${tr('Enlarge','放大')}</button></div><button class="graphic" data-action="expand"><img src="figures/${id}.png" loading="lazy" alt="${title}"></button></div><p class="caption">${caption}</p>`;
+ $('#figure').innerHTML=`<div class="box chartpaper"><div class="line"><h3><span class="figindex">${tr('Fig.','图')} ${state.figure+1}</span>${title}</h3><button data-action="expand" class="textbtn">${icon('zoom')} ${tr('Enlarge','放大')}</button></div><button class="graphic" data-action="expand"><img src="figures/${id}.png?v=13" loading="lazy" alt="${title}"></button></div><p class="caption">${caption}</p>`;
 }
 function choose(key,value){
  const previous=document.activeElement;
@@ -237,7 +273,7 @@ document.addEventListener('click',e=>{
  if(b.closest('#topbar')&&!b.matches('#navbutton'))menu(false);
  const d=b.dataset;
  if('val' in d)choose(b.closest('[data-switch]').dataset.switch,+d.val);
- if('jump' in d){if(+d.jump===3)choose('stage',2);else choose('tab',+d.jump);}
+ if('jump' in d)choose('tab',+d.jump);
  if('swap' in d){choose('swap',state.swap===+d.swap?0:+d.swap);$$('#windows button')[+d.swap*2-2].focus({preventScroll:true});}
  if('answer' in d){state.answer[state.thread]=+d.answer;quiz();$$('.options button')[+d.answer].focus({preventScroll:true});}
  if(b.classList.contains('close'))b.closest('dialog').close();
@@ -245,8 +281,9 @@ document.addEventListener('click',e=>{
  case 'movie':{
   const clip=$('#loop'),m=$('#movie video');$('#movie').dataset.resume=clip.paused?'0':'1';clip.pause();$('#movie').showModal();m.currentTime=0;m.play().catch(()=>{});break;
  }
+ case 'architecture':
  case 'expand':{
-  const img=$('.graphic img');$('#zoom img').src=img.src;$('#zoom img').alt=img.alt;$('#zoom b').textContent=img.alt;$('#zoom').showModal();$('#zoom .pan').scrollTo(0,0);break;
+  const img=$(d.action==='architecture'?'.architecture img':'#figure img');$('#zoom img').src=img.src;$('#zoom img').alt=img.alt;$('#zoom b').textContent=img.alt;$('#zoom').showModal();$('#zoom .pan').scrollTo(0,0);break;
  }
  case 'menu':menu();break;
  case 'translate':{

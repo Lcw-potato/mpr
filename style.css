@@ -321,3 +321,30 @@ html[lang=zh-CN] .summary{line-height:1.72}
 .options button.right:hover{background:var(--gw);border-color:var(--green)}
 .options button.wrong:hover{background:var(--ow);border-color:var(--orange)}
 @media(max-width:460px){.racenote .note{font-size:.83rem}.parts{font-size:.79rem}}
+
+.pill.repo{background:var(--blue);border-color:var(--blue)}
+.pill.repo:hover{background:#234675}
+.violet{color:#674c90}
+.architecture{margin:27px 0 20px;padding:16px 25px 23px}
+.architecture .between{padding-bottom:17px;color:var(--blue);gap:6px}
+.architecture .graphic img{max-height:none;width:100%}
+.figindex{color:var(--blue);font-size:.88em;display:inline-block;margin-right:.75em}
+.gallery .chips{gap:6px}
+.gallery .chips button{padding-inline:12px}
+#abstract a{overflow-wrap:anywhere}
+footer{flex-wrap:wrap;gap:16px}
+@media(max-width:610px){
+ .architecture{padding:14px 10px 12px}
+ .architecture .between{flex-wrap:wrap;padding-bottom:12px}
+ .architecture .textbtn,.architecture .tiny{font-size:.77rem}
+ .resources{display:grid;grid-template-columns:repeat(3,1fr);max-width:380px;margin-inline:auto}
+ .resources .pill{padding:11px 5px;font-size:.82rem;gap:5px}
+ .resources svg{width:16px}
+ .gallery .chips{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+ .gallery .chips button{font-size:.82rem;padding:8px 2px}
+ .chartpaper .line{align-items:flex-start;gap:8px}
+ .chartpaper h3{font-size:1.02rem}
+ .stat p{font-size:.805rem}
+ footer{flex-direction:column}
+}
+@media(max-width:380px){.resources .pill{font-size:.77rem}.resources svg{width:13px}.resources{gap:5px}}
