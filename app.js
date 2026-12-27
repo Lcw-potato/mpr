@@ -6,8 +6,6 @@ const n = num => num.toLocaleString('en-US');
 const percent = (v,total) => (v/total*100).toFixed(2)+'%';
 const state = {fold:0,turn:0,language:zh?1:0,stage:0,thread:0,answer:[-1,-1],tab:0,units:0,metric:0,figure:0,swap:0,tone:0};
 const icon = key=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
-  paper:'<path d="M5 2h9l5 5v15H5z M14 2v6h5M9 12h6m-6 4h6"/>',
-  pages:'<path d="M7 2h13v16H7z M4 6v16h12M10 7h7m-7 4h7"/>',
   branch:'<circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="6" r="2.6"/><path d="M6 8v8M18 9c0 7-10 3-12 7"/>',
   code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/>',
   play:'<circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M10 7.2 17 12l-7 4.8z"/>',
@@ -23,11 +21,10 @@ function chips(key,labels,kind='') {
  return `<div class="chips ${kind}" data-switch="${key}">${labels.map((l,i)=>`<button data-val="${i}" aria-pressed="${i===state[key]}">${l}</button>`).join('')}</div>`;
 }
 const repository = 'https://github.com/Lcw-potato/mpr';
-const citation = `@unpublished{mpr2026,
+const citation = `@misc{mpr2026,
   title = {Reading Between the Lines: Multimodal Pragmatics in Video Discussions},
-  author = {Anonymous},
   year = {2026},
-  note = {Manuscript, version 13},
+  note = {MPR project page, code and interactive examples},
   url = {https://lcw-potato.github.io/mpr/}
 }`;
 const lead=(label,title,why='')=>`<p class="eyebrow">${label}</p><h2>${title}</h2>${why?`<p class="lead">${why}</p>`:''}`;
@@ -56,15 +53,13 @@ function render(){
  <p class="methodname"><strong>MPR</strong><span>·</span>${tr('Multimodal Pragmatic Reasoning','多模态语用推理')}</p>
  <div class="resources">
  <a class="pill repo" href="${repository}" target="_blank" rel="noopener">${icon('branch')} ${tr('GitHub','GitHub 代码')}</a>
- <a class="pill" href="papers/ViPragBench_TIP_v13.pdf" target="_blank" rel="noopener">${icon('paper')} ${tr('Paper','论文')}</a>
- <a class="pill" href="papers/ViPragBench_TIP_v13_supplement.pdf" target="_blank" rel="noopener">${icon('pages')} ${tr('Supplement','补充材料')}</a>
  <button class="pill" data-action="movie">${icon('play')} ${tr('Demo','视频演示')}</button>
  <a class="pill ghost" href="#results">${icon('chart')} ${tr('Results','结果')}</a>
  <a class="pill ghost" href="#bibtex">${icon('code')} BibTeX</a></div>
  <p class="summary">${tr('<b>The video stays the same. Why does the right reply change?</b> MPR interprets what a viewer means, tracks how each new comment changes the evidence for a reply, and chooses which response fits that moment.','<b>同一个视频，为什么换一条评论，合适的回复就变了？</b> MPR 先读懂观众的言外之意，再比较新评论出现前后，画面与讨论为各条回复提供了多少支持，选出此刻最贴切的那一句。')}</p>
  <div class="stats">${stats()}</div><p class="scopenote">ViPragBench &nbsp;·&nbsp; ${tr('Five video-disjoint development folds','按视频互斥划分的五折开发集')}</p>
  <div class="race box" id="demo">
- <div class="line"><h3>${tr('Can a model tell a joke one turn too early?', '模型会不会把一个好笑的梗说早了一轮？')}</h3>${chips('turn',[tr('Turn 13','第 13 轮'),tr('Turn 14','第 14 轮')])}</div>
+ <div class="line"><h3>${tr('Same Video, Different Comments. Which Reply Fits?', '同一段视频，不同的评论。哪句回复更合适？')}</h3>${chips('turn',[tr('Turn 13','第 13 轮'),tr('Turn 14','第 14 轮')])}</div>
  <div class="racegrid">
  <div>
  <div class="corner"><video id="loop" poster="assets/corner.jpg" src="assets/corner.mp4" preload="metadata" muted playsinline loop></video><button id="pause" data-action="toggleclip" aria-label="Play">${icon('play')}</button></div>
@@ -79,9 +74,9 @@ function render(){
  <section id="abstract"><div class="wrap prose">
  ${lead('ViPragBench',tr('What viewers mean by what they say','观众究竟想表达什么'))}
  <p>${tr('A motorcycle racer runs wide on a bend. One viewer reports that the rider called it a test. Another writes “Showing the margin for error” [doge]. To hear the sarcasm, a reader has to connect the risky maneuver on screen to the claim that it was deliberate. When the next viewer adds “I was pretending,” the joke shifts from risk to acting.','一位摩托车手在弯道跑宽了。有人说车手赛后解释这是在做测试，另一位观众接了一句“展示容错[doge]”。把画面里险些失误的动作和“故意为之”的说法放在一起，这句看似夸奖的话才有了讽刺意味。下一位观众补了一句“我装的”，笑点也从冒险变成了演技。')}</p>
- <p>${tr('We built <b>ViPragBench</b> by linking English and Chinese SarcBench discussions to their source videos. Each example stops at the current comment. Task 1 asks what the viewer intends, who or what they target, and which rhetorical devices they use. Task 2 asks which reply fits the exchange under a given conversational goal. Alternatives share the video, goal, language and writing system.','我们把 SarcBench 的中英文讨论关联回来源视频，构建了 <b>ViPragBench</b>。模型只能读到当前评论。任务一要求识别意图、对象与表达机制。任务二给定交流目标，要求从同一视频、目标、语言和书写系统下的候选中选出与此刻讨论相符的回复。')}</p>
+ <p>${tr('<b>ViPragBench</b> pairs videos with English and Chinese discussions. At each turn, the model sees the conversation up to the current comment. Task 1 asks what the viewer means, who or what they target and which rhetorical devices they use. Task 2 asks which reply fits the exchange. Candidates share the video, conversational goal, language and writing system.','<b>ViPragBench</b> 将视频与中英文讨论配对。模型每次只能看到截至当前评论的对话。任务一考察观众想表达什么、针对谁或什么事，以及用了哪些表达手法。任务二要求从同一视频、交际目标、语言和书写系统下的候选回复中，选出最贴合当前讨论的一条。')}</p>
  <div class="census">${[[676,tr('Videos','视频')],[3514,tr('Threads','讨论串')],[10463,tr('Focal comments','目标评论')],[9008,tr('Reply questions','回复选择题')]].map(([q,l])=>`<div><strong>${n(q)}</strong>${l}</div>`).join('')}</div>
- <details><summary>${tr('Read the paper abstract','查看论文英文摘要')}</summary><p lang="en">${study.abstract} Code and demos are available at <a href="https://lcw-potato.github.io/mpr/">https://lcw-potato.github.io/mpr/</a>.</p></details>
+ <details><summary>${tr('Read the research summary','查看英文研究摘要')}</summary><p lang="en">${study.abstract} <a href="${repository}/tree/main/src/mpr">Explore the code on GitHub</a>.</p></details>
  </div></section>
  <section id="method"><div class="wrap">${lead(tr('Method','方法'),tr('Multimodal Pragmatic Reasoning','多模态语用推理'),tr('A model can prefer the original comment–reply pairings to the swapped ones and still pick the same reply twice. MPR learns both how support shifts and which reply should win in each context.','模型可能给原始配对更高的总分，却在两次选答中都选同一句。MPR 同时学习两件事，讨论变化后哪条回复更受支持，以及在当前语境中究竟该选哪一条。'))}
  <div class="box architecture">
@@ -115,12 +110,12 @@ function render(){
  </div>
  <p class="caption">${tr('A diagnostic on unadapted Qwen3-VL-8B. The numbers are L minus P logit margins. Positive values favor L. The edited inputs have no answer key.','这里用未适配的 Qwen3-VL-8B 进行诊断。数值为 L 减 P 的 logit 分差，正值偏好 L。替换后的输入没有标准答案。')}</p>
  </div></section>
- <section id="figures"><div class="wrap">${lead(tr('Paper figures','论文图表'),tr('A closer look at the evidence','细看实验结果'))}
+ <section id="figures"><div class="wrap">${lead(tr('Figures','实验图表'),tr('A closer look at the evidence','细看实验结果'))}
  <div class="toolbar gallery">${chips('figure',[tr('Motivation','动机'),tr('MPR','框架'),tr('Mechanisms','机制'),tr('Discussion','讨论'),tr('Frames','画面'),tr('By video','分视频'),tr('Substitution','换帧'),tr('Models','模型'),tr('Decisions','决策')])}</div>
  <div id="figure"></div>
  </div></section>
  <section id="bibtex"><div class="wrap prose"><div class="line"><h2>BibTeX</h2><button class="pill ghost" data-action="copy" id="copy">${icon('copy')} ${tr('Copy','复制')}</button></div><pre><code>${citation}</code></pre>
- <p class="note">${tr('Anonymous manuscript · Version 13 · Provisional citation','匿名稿件 · 第 13 版 · 暂用引文')}</p></div></section>
+ <p class="note">${tr('Project citation','项目引用')}</p></div></section>
  </main><footer class="wrap between"><a class="textbtn" href="${repository}/tree/main/src/mpr" target="_blank" rel="noopener">${icon('branch')} ${tr('Training and evaluation code','训练与评估代码')}</a><span>${tr('Page design inspired by','页面设计参考')} <a href="https://vision.cs.utexas.edu/projects/adaalloc/" target="_blank" rel="noopener">AdaAlloc</a>.</span><a href="#top">${tr('Back to top','回到顶部')}</a></footer>`;
  renderRace();method();quiz();plot();probe();figure();scatter();
  const clip=$('#loop');
@@ -136,7 +131,7 @@ function renderRace(){
  $('#racedata').innerHTML=`<p class="context">${c?'车手在弯道跑宽了。有人说，车手赛后解释是在做测试。':'A rider runs wide on a bend. A viewer says the rider called it a test.'}</p>
  <div class="quote"><div class="tiny">${tr('Viewer','观众')} ${t?'B':'A'}</div><blockquote>${questions[t]}</blockquote></div>
  <p class="focus">${t?tr('Now the viewer imitates the rider. The joke is about acting.','观众模仿车手的口吻，笑点转向了演技。'):tr('The viewer mocks how close the rider came to losing the title.','观众调侃这次冒险险些丢掉冠军。')}</p>`;
- $('#raceout').innerHTML=[1,t].map((a,i)=>`<div class="answer ${i?'ours':''}"><div class="between"><b>${i?'MPR':'Qwen3-VL-8B'}</b><span class="tiny ${a===t?'green':'orange'}">${a===t?tr('Matches reference','命中参考'):tr('One turn early','早了一轮')}</span></div><div class="response">${answers[a]}</div></div>`).join('');
+ $('#raceout').innerHTML=[1,t].map((a,i)=>`<div class="answer ${i?'ours':''}"><div class="between"><b>${i?'MPR':'Qwen3-VL-8B'}</b><span class="tiny ${a===t?'green':'orange'}">${a===t?tr('Matches reference','命中参考'):tr('Fits the next comment','更适合下一条评论')}</span></div><div class="response">${answers[a]}</div></div>`).join('');
  $('#turnnext').innerHTML=t?`${icon('reset')} ${tr('Replay turn 13','回到第 13 轮')}`:tr('Read the next comment','查看下一条评论');
 }
 function setPlayButton(){

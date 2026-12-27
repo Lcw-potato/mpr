@@ -1,4 +1,4 @@
-// ViPragBench TIP v13. Pooled counts from Table I, the joint analysis and the figure data.
+// ViPragBench results across five video-disjoint folds.
 const study = {
   "adjacent": {
     "raw": [

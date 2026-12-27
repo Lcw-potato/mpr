@@ -337,7 +337,7 @@ footer{flex-wrap:wrap;gap:16px}
  .architecture{padding:14px 10px 12px}
  .architecture .between{flex-wrap:wrap;padding-bottom:12px}
  .architecture .textbtn,.architecture .tiny{font-size:.77rem}
- .resources{display:grid;grid-template-columns:repeat(3,1fr);max-width:380px;margin-inline:auto}
+ .resources{display:grid;grid-template-columns:repeat(2,1fr);max-width:308px;margin-inline:auto}
  .resources .pill{padding:11px 5px;font-size:.82rem;gap:5px}
  .resources svg{width:16px}
  .gallery .chips{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
@@ -348,3 +348,5 @@ footer{flex-wrap:wrap;gap:16px}
  footer{flex-direction:column}
 }
 @media(max-width:380px){.resources .pill{font-size:.77rem}.resources svg{width:13px}.resources{gap:5px}}
+
+.race .line h3{text-wrap:balance}
