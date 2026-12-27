@@ -4,7 +4,7 @@ let zh = new URLSearchParams(location.search).get('lang')==='zh';
 const tr = (en,cn)=>zh?cn:en;
 const n = num => num.toLocaleString('en-US');
 const percent = (v,total) => (v/total*100).toFixed(2)+'%';
-const state = {fold:0,turn:0,language:zh?1:0,stage:0,thread:0,answer:[-1,-1],tab:0,units:0,metric:0,figure:0,swap:0,tone:0};
+const state = {fold:0,turn:0,language:zh?1:0,stage:0,thread:0,tab:0,units:0,metric:0,figure:0,swap:0,tone:0};
 const icon = key=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
   branch:'<circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="6" r="2.6"/><path d="M6 8v8M18 9c0 7-10 3-12 7"/>',
   code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/>',
@@ -41,7 +41,7 @@ function stats(){
 function render(){
  const keepY=window.scrollY;
  document.documentElement.lang=tr('en','zh-CN');
- const nav=[['abstract',tr('Abstract','摘要')],['method',tr('Method','方法')],['example',tr('Example','选答')],['results',tr('Results','结果')],['analysis',tr('Analysis','分析')],['figures',tr('Figures','图表')],['bibtex','BibTeX']];
+ const nav=[['demo',tr('Race','赛车')],['abstract',tr('Abstract','摘要')],['method',tr('Method','方法')],['example',tr('Food truck','餐车')],['results',tr('Results','结果')],['analysis',tr('Analysis','分析')],['figures',tr('Figures','图表')],['bibtex','BibTeX']];
  $('#app').innerHTML=`
  <header id="topbar"><div class="wrap navbar"><a class="brand" href="#top"><img src="mark.svg" alt="">MPR</a><nav>${nav.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</nav>
  <button class="lang" data-action="translate">${icon('globe')} ${tr('中文','English')}</button><button id="navbutton" aria-label="${tr('Sections','章节')}" aria-expanded="false" data-action="menu">${icon('menu')}</button></div></header>
@@ -53,23 +53,13 @@ function render(){
  <p class="methodname"><strong>MPR</strong><span>·</span>${tr('Multimodal Pragmatic Reasoning','多模态语用推理')}</p>
  <div class="resources">
  <a class="pill repo" href="${repository}" target="_blank" rel="noopener">${icon('branch')} ${tr('GitHub','GitHub 代码')}</a>
- <button class="pill" data-action="movie">${icon('play')} ${tr('Demo','视频演示')}</button>
+ <a class="pill xp-try" href="#demo">${exIcon('chat')} ${tr('Try it','参与选答')}</a>
+ <button class="pill ghost video-link" data-action="movie">${icon('play')} ${tr('25 s demo','25 秒演示')}</button>
  <a class="pill ghost" href="#results">${icon('chart')} ${tr('Results','结果')}</a>
  <a class="pill ghost" href="#bibtex">${icon('code')} BibTeX</a></div>
  <p class="summary">${tr('<b>The video stays the same. Why does the right reply change?</b> MPR interprets what a viewer means, tracks how each new comment changes the evidence for a reply, and chooses which response fits that moment.','<b>同一个视频，为什么换一条评论，合适的回复就变了？</b> MPR 先读懂观众的言外之意，再比较新评论出现前后，画面与讨论为各条回复提供了多少支持，选出此刻最贴切的那一句。')}</p>
  <div class="stats">${stats()}</div><p class="scopenote">ViPragBench &nbsp;·&nbsp; ${tr('Five video-disjoint development folds','按视频互斥划分的五折开发集')}</p>
- <div class="race box" id="demo">
- <div class="line"><h3>${tr('Same Video, Different Comments. Which Reply Fits?', '同一段视频，不同的评论。哪句回复更合适？')}</h3>${chips('turn',[tr('Turn 13','第 13 轮'),tr('Turn 14','第 14 轮')])}</div>
- <div class="racegrid">
- <div>
- <div class="corner"><video id="loop" poster="assets/corner.jpg" src="assets/corner.mp4" preload="metadata" muted playsinline loop></video><button id="pause" data-action="toggleclip" aria-label="Play">${icon('play')}</button></div>
- <div class="between note"><span>${originalVideo?tr('Race replay · 6 s','原片回放 · 6 秒'):tr('Race illustration · 6 s','弯道示意动画 · 6 秒')}</span><button class="textbtn" data-action="movie">${icon('play')} ${tr('Watch the 25 s demo','播放 25 秒演示')}</button></div>
- </div>
- <div class="thread"><div class="between"><b class="tiny">${tr('Race discussion','赛车评论区')}</b>${chips('language',['EN','中文'],'compact')}</div><div id="racedata" aria-live="polite"></div></div>
- </div>
- <div class="modelgrid" id="raceout"></div>
- <div class="between racenote"><p class="note">${tr('Recorded choices from 91 teasing replies. Both models received the same eight sampled frames.','实测结果。两个模型都看到相同的八帧，在 91 条调侃回复中选择。')}</p><button class="textbtn" data-action="turnnext" id="turnnext"></button></div>
- </div>
+ ${activityLayout('race')}
  </section>
  <section id="abstract"><div class="wrap prose">
  ${lead('ViPragBench',tr('What viewers mean by what they say','观众究竟想表达什么'))}
@@ -88,13 +78,8 @@ function render(){
  <div id="mechanism" aria-live="polite"></div></div>
  <p class="caption">${tr('For reply selection, eight coefficients score and update the candidates, 513 read out the specialist and three combine the scores. The 524 total excludes the Task 1 adapters.','选答阶段用 8 个系数对候选打分和更新，513 个系数读出专门化模型的偏好，3 个系数融合得分。共 524 个，不含任务一的适配器。')}</p>
  </div></section>
- <section id="example"><div class="wrap">${lead(tr('Try it yourself','选答体验'),tr('Which reply belongs to this discussion?','哪条回复属于这段讨论？'),tr('Two threads under the same video share a goal and the same two replies. Pick the reply that agrees with the last viewer, then try the other thread.','同一视频下有两段独立讨论，候选和交流目标完全相同。先选一句赞同最后那位观众的回复，再换一段讨论试试。'))}
- <div class="box quiz">
- <div class="film">${[2,5,6,7].map(i=>`<img loading="lazy" src="assets/frame_${i}.png" alt="${tr('Food video, sampled frame','餐饮视频采样帧')} ${i}">`).join('')}</div>
- <div class="between"><span class="note">${tr('Four of eight shared frames','共同输入的八帧中展示四帧')}</span>${chips('thread',[tr('Thread 1','讨论一'),tr('Thread 2','讨论二')])}</div>
- <div id="choice" aria-live="polite"></div>
- </div>
- <p class="caption">${tr('The two margins in Fig. 1 compare A with B before fusion. The PRL specialist favors A twice. The CDM readout still favors A on price, but switches to B on cutlery. In 47 of 56 groups with the same correction pattern, the margins moved closer together (Fig. 9).','图 1 中的分差为融合前的 A 减 B。PRL 专门化模型两次都偏好 A。CDM 读出在价格语境下仍选 A，在餐具语境下改选 B。图 9 分析了 56 组同类纠正，其中 47 组的两个分差反而更接近。')}</p>
+ <section id="example"><div class="wrap">${lead(tr('Reply selection','回复选择'),tr('When does a model change its mind?','模型什么时候会改变选择？'),tr('Two viewers joke about the same food truck. Agree with each of them, then compare how the model scores the two replies before and after the readout.','两位观众都在调侃同一辆餐车。分别选一句赞同他们的回复，再比较读出层如何改变两条回复的分差。'))}
+ ${activityLayout('food')}
  </div></section>
  <section id="results"><div class="wrap">${lead(tr('Results','实验结果'),tr('From interpreting a remark to answering it','从读懂评论到选对回复'),tr('Five development folds keep videos disjoint. Compare pooled scores, or switch to counts to inspect the exact number of matches.','五折开发集按视频划分，视频间无交叉。可切换比例与命中数，查看每一步带来的变化。'))}
  <div class="box panel"><div class="toolbar">${chips('tab',[tr('Task 1','任务一'),tr('Task 2','任务二'),tr('Adjacent turns','连续两轮'),tr('Models','模型对比'),tr('Joint accuracy','联合准确率')])}${chips('units',[tr('Rate','比例'),tr('Count','命中数')],'compact')}</div><div id="charts"></div></div>
@@ -102,12 +87,7 @@ function render(){
  <div id="scatter"></div></div>
  </div></section>
  <section id="analysis"><div class="wrap">${lead(tr('Visual analysis','视觉分析'),tr('What changes when the frames change?','当画面变化时，选择会改变吗？'),tr('The same dog appears in person and in a photograph. Swap one pair of frames between the two windows and watch how the preferred reply changes with the conversational goal.','同一只狗出现在镜头前，也出现在照片中。交换两个片段中同一位置的两帧，观察不同交流目标下的回复偏好。'))}
- <div class="box probe">
- <div class="line"><h3>${tr('“What would you tell a friend who wants to say hello to this pup?”','“朋友想跟这只小狗打招呼，你会怎么说？”')}</h3></div>
- <div class="probeoptions"><div><strong class="blue">L</strong> ${tr('Hold out your hand and you might get a lick.','伸出手，它说不定会舔一下。')}</div><div><strong class="orange">P</strong> ${tr('That one will fit nicely in your photo album.','把它放进你的相册正合适。')}</div></div>
- <div class="toolbar">${chips('tone',[tr('Literal','按字面回答'),tr('Friendly deadpan','善意冷幽默')])}${chips('swap',[tr('Intact','不交换'),'1–2','3–4','5–6','7–8'],'compact')}</div>
- <div id="windows" aria-live="polite"></div>
- </div>
+ <div class="box probe">${swapLayout()}</div>
  <p class="caption">${tr('A diagnostic on unadapted Qwen3-VL-8B. The numbers are L minus P logit margins. Positive values favor L. The edited inputs have no answer key.','这里用未适配的 Qwen3-VL-8B 进行诊断。数值为 L 减 P 的 logit 分差，正值偏好 L。替换后的输入没有标准答案。')}</p>
  </div></section>
  <section id="figures"><div class="wrap">${lead(tr('Figures','实验图表'),tr('A closer look at the evidence','细看实验结果'))}
@@ -118,26 +98,9 @@ function render(){
  <p class="note">${tr('Project citation','项目引用')}</p></div></section>
  </main><footer class="wrap between"><a class="textbtn" href="${repository}/tree/main/src/mpr" target="_blank" rel="noopener">${icon('branch')} ${tr('Training and evaluation code','训练与评估代码')}</a><span>${tr('Page design inspired by','页面设计参考')} <a href="https://vision.cs.utexas.edu/projects/adaalloc/" target="_blank" rel="noopener">AdaAlloc</a>.</span><a href="#top">${tr('Back to top','回到顶部')}</a></footer>`;
  renderRace();method();quiz();plot();probe();figure();scatter();
- const clip=$('#loop');
- clip.onplay=clip.onpause=setPlayButton;
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)clip.play().catch(setPlayButton);
- setPlayButton();window.scrollTo(0,keepY);onScroll();
+ initPlayer();window.scrollTo(0,keepY);onScroll();
 }
 
-function renderRace(){
- const c=state.language, t=state.turn;
- const questions=c?['展示容错[doge]','“我装的”']:['“Showing the margin for error” [doge]','“I was pretending.”'];
- const answers=c?['这容错率确实高，高到差点把冠军都容错了[doge]','装得挺像那么回事儿[doge]']:['Some margin for error. It nearly cost him the title.','That was pretty convincing.'];
- $('#racedata').innerHTML=`<p class="context">${c?'车手在弯道跑宽了。有人说，车手赛后解释是在做测试。':'A rider runs wide on a bend. A viewer says the rider called it a test.'}</p>
- <div class="quote"><div class="tiny">${tr('Viewer','观众')} ${t?'B':'A'}</div><blockquote>${questions[t]}</blockquote></div>
- <p class="focus">${t?tr('Now the viewer imitates the rider. The joke is about acting.','观众模仿车手的口吻，笑点转向了演技。'):tr('The viewer mocks how close the rider came to losing the title.','观众调侃这次冒险险些丢掉冠军。')}</p>`;
- $('#raceout').innerHTML=[1,t].map((a,i)=>`<div class="answer ${i?'ours':''}"><div class="between"><b>${i?'MPR':'Qwen3-VL-8B'}</b><span class="tiny ${a===t?'green':'orange'}">${a===t?tr('Matches reference','命中参考'):tr('Fits the next comment','更适合下一条评论')}</span></div><div class="response">${answers[a]}</div></div>`).join('');
- $('#turnnext').innerHTML=t?`${icon('reset')} ${tr('Replay turn 13','回到第 13 轮')}`:tr('Read the next comment','查看下一条评论');
-}
-function setPlayButton(){
- const b=$('#pause'),p=$('#loop').paused;
- b.innerHTML=icon(p?'play':'pause');b.setAttribute('aria-label',p?tr('Play clip','播放'):tr('Pause clip','暂停'));
-}
 function method(){
  const st=state.stage;
  const info=[
@@ -155,17 +118,6 @@ function method(){
  <div class="formula">${[tr('Intent &ensp;·&ensp; Target &ensp;·&ensp; Mechanism','意图 &ensp;·&ensp; 对象 &ensp;·&ensp; 机制'),tr('Visual increment','视觉增量')+' &nbsp; <i>i</i> = δ<sub>V</sub> − δ<sub>T</sub>', '<i>M</i> = γ₁ <i>m</i><sub>read</sub> + γ₂ Δ<i>s</i> + γ₃ Δ<i>u</i>'][st]}</div><p>${info[4]}</p></div></div>`;
 }
 function signed(v){return (v<0?'−':'+')+Math.abs(v).toFixed(2)}
-function quiz(){
- const t=state.thread, picked=state.answer[t], done=picked!==-1;
- const a=study.example.rescaled[t], b=study.example.margin_A_minus_B[t][1];
- const old=tr(['What food truck is charging $20 for 2 tacos?','In what universe is America known for fine dining?'],['什么餐车两个塔可就要收 20 美元？','在哪个世界里，美国以精致餐饮闻名？'])[t];
- const quote=tr(study.example.excerpts,['这价钱，里面得是龙虾吧。','在那里，有刀叉就算是高级餐厅了。'])[t];
- $('#choice').innerHTML=`<div class="prompt"><div>${old}</div><blockquote>“${quote}”</blockquote></div>
- <div class="options">${tr(study.example.replies,['是啊，这价格我还指望天使亲手给我编张玉米饼呢。','别忘了还有纸餐巾，那才叫奢华。']).map((item,i)=>`<button data-answer="${i}" aria-pressed="${i===picked}" class="${done?(i===t?'right':i===picked?'wrong':''):''}"><span>${i?'B':'A'}</span>${item}</button>`).join('')}</div>
- ${done?`<div class="feedback"><div><b class="${picked===t?'green':'orange'}">${picked===t?tr('You matched the reference.','选中了原参考。'):tr('The reference is ','原参考是 ')+(t?'B':'A')+'.'}</b> ${t?tr('The napkins extend the joke about what counts as fine dining.','纸餐巾延续了对“高级餐饮”门槛的调侃。'):tr('The hand-woven tortilla plays on the price of two tacos.','“手编玉米饼”呼应了两个塔可的高价。')}</div>
- <div class="margins"><div>${tr('Rescaled native A − B','缩放后原生分差 A − B')} <b>${signed(a)} · A</b></div><div>${tr('CDM readout A − B','CDM 读出分差 A − B')} <b>${signed(b)} · ${b>0?'A':'B'}</b></div><div>${tr("Final choice","最终选择")} <b>${tr('Reply','回复')} ${t?'B':'A'}</b></div></div></div>`:''}
- <div class="between quizfoot"><button class="textbtn" data-action="retry">${icon('reset')} ${tr('Start over','重新选择')}</button>${state.answer.every(x=>x!==-1)?`<b>${tr('Matches','命中')} · ${state.answer.filter((x,i)=>x===i).length}/2</b>`:''}<button class="pill" data-action="other">${tr('View thread ','切换到讨论 ')}${2-t}</button></div>`;
-}
 function bars(list,total,max){
  return `<div class="bars">${list.map(([label,value,style=''])=>`<div class="barrow ${style}" title="${n(value)} / ${n(total)} · ${percent(value,total)}"><span>${label}</span><div class="track"><i style="--w:${value/total*100/max*100}%"></i></div><b>${state.units?n(value):percent(value,total)}</b></div>`).join('')}<div class="scale"><div></div><div>${[0,.25,.5,.75,1].map(k=>`<span>${state.units?n(Math.round(k*max/100*total)):k*max+'%'}</span>`).join('')}</div></div></div>`;
 }
@@ -219,16 +171,6 @@ function plot(){
  $('#charts').innerHTML=`<div class="charthead"><h3>${labels[tab]}</h3><span class="note">${scope[tab]}</span></div>${content}<p class="takeaway">${insight}</p>`;
 }
 
-function probe(){
- const s=state.swap,t=state.tone;
- $('#windows').innerHTML=['live','photo'].map((key,i)=>{
-  const data=study.swap[key+'/'+(t?'Deadpan':'Literal')], v=s?data.swaps[s-1]:data.intact;
-  return `<div class="between label"><b>${i?tr('Photograph','照片片段'):tr('Live dog','小狗片段')}</b><span>${tr('Margin','分差')} <strong class="${v>0?'blue':'orange'}">${signed(v)} &nbsp;·&nbsp; ${v>0?tr('L · lick','L · 舔手'):tr('P · photo','P · 照片')}</strong></span></div><div class="frames">${Array.from({length:8},(_,j)=>{
-   const changed=Math.floor(j/2)+1===s, file=changed?(i?'live':'photo'):key;
-   return `<button data-swap="${Math.floor(j/2)+1}" aria-label="${tr('Swap pair','交换第')} ${Math.floor(j/2)+1}" aria-pressed="${changed}"><img src="assets/${file}_${j+1}.jpg" loading="lazy" alt="${file} ${j+1}"><span>${j+1}</span></button>`;
-  }).join('')}</div>`;
- }).join('')+`<p class="takeaway">${s?t?tr('With the deadpan goal, both windows still favor the photo reply after this exchange.','冷幽默目标下，交换后两个片段仍然都偏好照片回复。'):tr('The photograph window now favors the lick reply. Keep these frames and switch the goal to friendly deadpan.','照片片段现在偏好舔手回复。保持这组画面，再把目标切换为善意冷幽默。'):tr('Select a frame pair to exchange it across the two windows. The question and both replies stay fixed.','点选任意一组帧，在两个片段之间交换对应位置。问题和两条回复保持一致。')}</p>`;
-}
 function figure(){
  const [id,title,caption]=[
  ['motivation',tr('One food truck, two jokes','一辆餐车，两个笑点'),tr('Both viewers invite agreement. The first jokes about the price of tacos. The second jokes about what counts as fine dining. The same replies are available in both discussions.','两位观众都希望对方附和。一位调侃塔可的价格，另一位调侃高级餐厅的标准。两个讨论的备选回复完全相同。')],
@@ -269,8 +211,6 @@ document.addEventListener('click',e=>{
  const d=b.dataset;
  if('val' in d)choose(b.closest('[data-switch]').dataset.switch,+d.val);
  if('jump' in d)choose('tab',+d.jump);
- if('swap' in d){choose('swap',state.swap===+d.swap?0:+d.swap);$$('#windows button')[+d.swap*2-2].focus({preventScroll:true});}
- if('answer' in d){state.answer[state.thread]=+d.answer;quiz();$$('.options button')[+d.answer].focus({preventScroll:true});}
  if(b.classList.contains('close'))b.closest('dialog').close();
  switch(d.action){
  case 'movie':{
@@ -282,15 +222,12 @@ document.addEventListener('click',e=>{
  }
  case 'menu':menu();break;
  case 'translate':{
-  const el=$$('main>section').filter(s=>s.getBoundingClientRect().top<=75).pop(),pos=el?.getBoundingClientRect().top;
+  const el=$$('main>section,#demo').filter(s=>s.getBoundingClientRect().top<=75).pop(),pos=el?.getBoundingClientRect().top;
   zh=!zh;state.language=+zh;render();
   if(el?.id)window.scrollBy({top:$('#'+el.id).getBoundingClientRect().top-pos,behavior:'instant'});
   break;
  }
  case 'toggleclip':$('#loop').paused?$('#loop').play().catch(()=>{}):$('#loop').pause();break;
- case 'turnnext':choose('turn',1-state.turn);break;
- case 'other':choose('thread',1-state.thread);break;
- case 'retry':state.answer=[-1,-1];choose('thread',0);break;
  case 'copy':copy();break;
  }
 });
@@ -302,7 +239,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 function onScroll(){
  const bar=$('#topbar'),show=scrollY>300;
  bar.classList.toggle('visible',show);bar.inert=!show;
- const id=$$('main>section[id]').filter(s=>s.getBoundingClientRect().top<=140).pop()?.id;
+ const id=$$('main>section[id],#demo').filter(s=>s.getBoundingClientRect().top<=140).pop()?.id;
  $$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));
 }
 render();
