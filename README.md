@@ -1,20 +1,20 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Lcw-potato/mpr/gh-pages/mark.svg" width="42" height="42" alt="MPR"></p>
+<p align="center"><img src="https://lcw-potato.github.io/mpr/mark.svg" width="42" height="42" alt="MPR"></p>
 <h1 align="center">Reading Between the Lines</h1>
 <p align="center"><strong>Multimodal Pragmatics in Video Discussions</strong></p>
 <p align="center">
-  <a href="https://lcw-potato.github.io/mpr/"><img height="34" src="https://raw.githubusercontent.com/Lcw-potato/mpr/gh-pages/assets/links/site.svg" alt="Project page"></a>
-  <a href="https://lcw-potato.github.io/mpr/#demo"><img height="34" src="https://raw.githubusercontent.com/Lcw-potato/mpr/gh-pages/assets/links/demo.svg" alt="Try the demo"></a>
-  <a href="https://lcw-potato.github.io/mpr/#results"><img height="34" src="https://raw.githubusercontent.com/Lcw-potato/mpr/gh-pages/assets/links/results.svg" alt="Results"></a>
+  <a href="https://lcw-potato.github.io/mpr/"><img height="34" src="https://lcw-potato.github.io/mpr/assets/links/site.svg" alt="Project page"></a>
+  <a href="https://lcw-potato.github.io/mpr/#demo"><img height="34" src="https://lcw-potato.github.io/mpr/assets/links/demo.svg" alt="Try the demo"></a>
+  <a href="https://lcw-potato.github.io/mpr/#results"><img height="34" src="https://lcw-potato.github.io/mpr/assets/links/results.svg" alt="Results"></a>
 </p>
-<p align="center"><a href="https://lcw-potato.github.io/mpr/?lang=zh">中文项目主页</a> · <a href="#installation">Installation</a> · <a href="#training-and-evaluation">Training and evaluation</a> · <a href="src/mpr/">Source code</a></p>
+<p align="center"><a href="https://lcw-potato.github.io/mpr/?lang=zh">中文项目主页</a> · <a href="#installation">Installation</a> · <a href="#training-and-evaluation">Training and evaluation</a> · <a href="https://github.com/Lcw-potato/mpr/tree/main/src/mpr">Source code</a></p>
 
 **Same Video, Different Comments. Which Reply Fits?** A viewer jokes that two tacos must contain lobster to cost that much. Another calls a food truck a fine dining restaurant because it offers cutlery. A joke about tortillas woven by angels fits the first comment. A joke about luxury paper napkins fits the second.
 
-<a href="https://lcw-potato.github.io/mpr/#example"><img width="100%" src="https://raw.githubusercontent.com/Lcw-potato/mpr/gh-pages/figures/motivation.png" alt="The native reader picks the price joke twice. The CDM readout switches to the napkin joke when the discussion shifts to cutlery."></a>
+<a href="https://lcw-potato.github.io/mpr/#example"><img width="100%" src="https://lcw-potato.github.io/mpr/figures/motivation.png" alt="The native reader picks the price joke twice. The CDM readout switches to the napkin joke when the discussion shifts to cutlery."></a>
 
 [Follow the racing discussion](https://lcw-potato.github.io/mpr/#demo) · [Try the food truck example](https://lcw-potato.github.io/mpr/#example)
 
-## <img src="https://raw.githubusercontent.com/Lcw-potato/mpr/gh-pages/assets/links/findings.svg" width="26" height="26" align="absmiddle" alt=""> Findings on ViPragBench
+## <img src="https://lcw-potato.github.io/mpr/assets/links/findings.svg" width="26" height="26" align="absmiddle" alt=""> Findings on ViPragBench
 
 | Evaluation | Cases | Base Qwen3-VL-8B | MPR |
 | :--- | ---: | ---: | ---: |
@@ -24,14 +24,14 @@
 
 Results pool five video-disjoint development folds. The base model ranks the full reply menu by likelihood. With shared shortlists, MPR and GPT-5.4 achieve similar reply accuracy (48.69% and 49.00%). Both the device set and the reply match on **20.84%** of 9,005 shared turns for MPR and **11.15%** for GPT-5.4.
 
-## <img src="https://raw.githubusercontent.com/Lcw-potato/mpr/gh-pages/assets/links/method.svg" width="26" height="26" align="absmiddle" alt=""> How MPR works
+## <img src="https://lcw-potato.github.io/mpr/assets/links/method.svg" width="26" height="26" align="absmiddle" alt=""> How MPR works
 
 **Multimodal Pragmatic Reasoning (MPR)** learns what viewers mean and how each new comment changes which reply fits. The reply selector learns 524 coefficients while both models stay frozen.
 
 <details>
-<summary><img src="https://raw.githubusercontent.com/Lcw-potato/mpr/gh-pages/assets/links/architecture.svg" width="20" height="20" align="absmiddle" alt=""> <strong>View the architecture</strong></summary>
+<summary><img src="https://lcw-potato.github.io/mpr/assets/links/architecture.svg" width="20" height="20" align="absmiddle" alt=""> <strong>View the architecture</strong></summary>
 <br>
-<img src="https://raw.githubusercontent.com/Lcw-potato/mpr/gh-pages/figures/mpr.png" width="100%" alt="The PRL specialist compares two VDI finalists. CDM fuses the resulting readout with two VDI margins.">
+<img src="https://lcw-potato.github.io/mpr/figures/mpr.png" width="100%" alt="The PRL specialist compares two VDI finalists. CDM fuses the resulting readout with two VDI margins.">
 </details>
 
 | Module | Role |
