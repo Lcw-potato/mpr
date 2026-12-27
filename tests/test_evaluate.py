@@ -1,4 +1,5 @@
-"""Exercise the five-fold CLI with a tiny synthetic benchmark."""
+"""Test five-fold scoring on synthetic data."""
+
 from contextlib import redirect_stdout
 from io import StringIO
 import json

@@ -1,4 +1,4 @@
-"""Compare cached continuation scores with direct teacher forcing."""
+"""Check cached scores against teacher forcing."""
 
 import pytest
 

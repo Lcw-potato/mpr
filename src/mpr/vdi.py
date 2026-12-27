@@ -1,9 +1,7 @@
-"""Train the two VDI rankers on CPU and export held-fold finalists for CDM.
+"""Fit VDI on CPU and send two finalists per question to CDM.
 
-The optional vdi_splits.json stores the sampling order, duplicate exclusions
-and overlap checks from before anonymization. A digest ties it to the ordered
-menus and folds. Other datasets use the supplied questions and IDs.
-"""
+Optional vdi_splits.json preserves sampling and exclusions for matching menus and folds."""
+
 from __future__ import annotations
 
 import argparse

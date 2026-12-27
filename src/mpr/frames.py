@@ -1,9 +1,4 @@
-"""Extract eight PNGs from complete local videos named by video_key (e.g. V0001.mp4).
-
-This approximates the published inputs. Seeking a complete video can select
-different frames than seeking a retrieved clip, and PNGs omit the original
-packet's lossy video encoding. Use the original packets for exact replay.
-"""
+"""Extract eight PNGs per video key. Use the original packets for exact replay."""
 
 import argparse
 import json

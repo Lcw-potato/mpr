@@ -1,4 +1,4 @@
-"""Check fold wiring without starting a model process."""
+"""Verify the per-fold command sequence."""
 
 import pytest
 

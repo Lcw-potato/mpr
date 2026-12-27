@@ -1,4 +1,5 @@
-"""Frame extraction tests use no external media."""
+"""Test frame extraction on generated clips."""
+
 import json
 import os
 from pathlib import Path

@@ -1,4 +1,5 @@
-"""Small synthetic VDI checks that run without frames or a language model."""
+"""Check reply ranking on synthetic menus."""
+
 import json
 import unittest
 

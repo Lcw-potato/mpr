@@ -1,4 +1,4 @@
-"""Read ViPragBench JSONL files, adapter training rows and eight-frame inputs."""
+"""Load benchmark records, training rows and frames."""
 
 import argparse
 from functools import lru_cache

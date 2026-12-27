@@ -1,7 +1,11 @@
-"""CPU checks for the Task 1 protocol. No model checkpoint is required."""
+"""Check Task 1 templates, targets and scoring on CPU."""
+
 from importlib.util import find_spec
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from mpr import prl
 
@@ -23,14 +27,59 @@ def example(index=0):
     }
 
 
+def templates():
+    return {"system": "Synthetic test", **{
+        field: f"Test {field}\n__TASK_INPUT_JSON__\nEnd\n" for field in prl.FIELDS
+    }}
+
+
+class TestGuidance(unittest.TestCase):
+    def test_load_from_dataset_or_parent(self):
+        with TemporaryDirectory() as folder:
+            data = Path(folder) / "data"
+            data.mkdir()
+            with self.assertRaisesRegex(FileNotFoundError, "guidance.json"):
+                prl.load_guidance(folder)
+            (data / "guidance.json").write_text(json.dumps(templates()), encoding="utf-8-sig")
+            self.assertEqual(prl.load_guidance(folder), templates())
+            self.assertEqual(prl.load_guidance(data), templates())
+
+    def test_invalid_templates(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "guidance.json"
+            for payload in ({}, dict(templates(), system=" "), dict(templates(), Intent=None),
+                            dict(templates(), Target="missing"), dict(templates(), Mechanism="__TASK_INPUT_JSON__" * 2)):
+                path.write_text(json.dumps(payload), encoding="utf-8")
+                with self.subTest(payload=payload), self.assertRaisesRegex(ValueError, "guidance.json"):
+                    prl.load_guidance(folder)
+
+    def test_train_and_evaluate_use_same_templates(self):
+        with TemporaryDirectory() as folder, patch.object(prl, "train") as train, patch.object(prl, "evaluate") as evaluate:
+            root = Path(folder)
+            (root / "guidance.json").write_text(json.dumps(templates()), encoding="utf-8")
+            (root / "task1.jsonl").write_text(json.dumps(dict(example(), fold=0)), encoding="utf-8")
+            pool = root / "pool.jsonl"
+            pool.write_text(json.dumps(dict(example(2), fold=1)), encoding="utf-8")
+            args = ["--data", folder, "--frames", folder, "--model", folder,
+                    "--fold", "0", "--output", str(root / "out")]
+            prl.main(args + ["--pool", str(pool), "--max-steps", "1", "--evaluate"])
+            self.assertEqual(train.call_args.args[1].guidance, templates())
+            self.assertEqual(evaluate.call_args.args[1].guidance, templates())
+            prl.main(args + ["--evaluate-only"])
+            self.assertEqual(evaluate.call_count, 2)
+            self.assertEqual(evaluate.call_args.args[1].guidance, templates())
+
+
 class TestFields(unittest.TestCase):
     def test_visible_inputs(self):
         row = example()
         visible = {k: row[k] for k in ("discussion", "intent_options", "target_options")}
-        for i, field in enumerate(prl.FIELDS):
-            text = prl.prompt(row, field)
-            self.assertEqual(text, prl.prompt(visible, field))
-            self.assertIn(f"{field} (task_id={i})", text)
+        guidance = templates()
+        for field in prl.FIELDS:
+            text = prl.prompt(row, field, guidance)
+            self.assertEqual(text, prl.prompt(visible, field, guidance))
+            self.assertTrue(text.startswith(f"Test {field}\n"))
+            self.assertTrue(text.endswith("\nEnd\n"))
             data = json.loads(next(line for line in text.splitlines() if line.startswith("{")))
             self.assertEqual(data["comments"], "Parent comment by User 1: The race is easy.\nReply 1 by User 2: Sure, effortless!")
             self.assertEqual(data["IntentOptions"], row["intent_options"])

@@ -1,5 +1,4 @@
-"""Qwen3-VL input construction shared by both tasks."""
-
+"""Build Qwen3-VL inputs for both tasks."""
 
 def load_model(model_path, device):
     import torch

@@ -1,4 +1,4 @@
-"""Compute frozen-model inputs to the VDI ranker and CDM readout."""
+"""Score replies and extract features with frozen models."""
 
 import argparse
 from collections import defaultdict

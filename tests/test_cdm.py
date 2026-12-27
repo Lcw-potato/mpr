@@ -1,4 +1,5 @@
-"""Small CPU tests for quartet construction, readout and cross-fitting."""
+"""Check quartets, readout and cross-fitting."""
+
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory

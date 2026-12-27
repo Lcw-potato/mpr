@@ -1,8 +1,4 @@
-"""Aggregate five held-video folds using the references in ViPragBench.
-
-Each fold contributes foldN/prl/predictions.jsonl and/or foldN/cdm/predictions.jsonl.
-Accuracies are proportions. Video macro scores give every represented video equal weight.
-"""
+"""Aggregate five video folds. Accuracies are fractions, and macro scores weight videos equally."""
 
 import argparse
 from collections import defaultdict

@@ -1,1 +1,1 @@
-"""Multimodal Pragmatic Reasoning for video discussions."""
+"""Multimodal Pragmatic Reasoning (MPR)."""

@@ -1,11 +1,8 @@
-"""Contextual decision modeling for Task 2.
+"""Train CDM on complete quartets and score every held question.
 
-Each pairs.jsonl row is one discussion with two zero-based menu indices. A
-match_id joins the two discussions that share replies. The specialist supplies
-one aligned margin and 512-dimensional contrast per pair_id. All training
-uses complete quartets. Every held question receives an independent decision,
-even when its reference did not make the shortlist.
-"""
+Each pair_id maps two zero-based menu indices to a margin and a 512-D contrast.
+A match_id links two discussions with the same replies."""
+
 from __future__ import annotations
 
 import argparse

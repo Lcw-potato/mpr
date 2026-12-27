@@ -1,4 +1,4 @@
-"""Train and evaluate MPR on one held video fold."""
+"""Run both tasks on one video fold."""
 
 import argparse
 from pathlib import Path
@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from .cdm import load_roster
+from .prl import load_guidance
 
 
 def stages(args):
@@ -56,6 +57,11 @@ def main(argv=None):
                 parser.error(f"Missing input file {path}")
         if args.reuse_prl and not (fold / "prl" / "training.json").is_file():
             parser.error("Expected a PRL run for this fold")
+        if not args.reuse_prl:
+            try:
+                load_guidance(args.data)
+            except (OSError, ValueError) as exc:
+                parser.error(str(exc))
     for stage in stages(args):
         command = [sys.executable, "-m", *map(str, stage)]
         print(shlex.join(command), flush=True)
